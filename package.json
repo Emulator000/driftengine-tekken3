@@ -34,7 +34,7 @@
     "@driftengine/ui2d": "^4.15.1",
     "@fontsource/russo-one": "^5.3.0",
     "@fontsource/saira-extra-condensed": "^5.3.0",
-    "ws": "^8.22.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.1",
