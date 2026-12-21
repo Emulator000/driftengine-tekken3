@@ -28,8 +28,8 @@
     "test": "node --test tests/*.test.mjs && npm run typecheck"
   },
   "dependencies": {
-    "@driftengine/audio": "^4.22.0",
-    "@driftengine/core": "^4.24.0",
+    "@driftengine/audio": "^4.25.0",
+    "@driftengine/core": "^4.25.0",
     "@driftengine/network": "^4.24.0",
     "@driftengine/ui2d": "^4.22.0",
     "@fontsource/russo-one": "^5.3.0",
