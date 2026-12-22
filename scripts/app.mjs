@@ -1,8 +1,8 @@
 /**
  * `npm run desktop`, `npm run android` and `npm run ios` (`node scripts/app.mjs [target]`): the
  * game as an app for the user's own computer or phone, from the disc read with `npm run disc`. The page is built
- * into `dist/` with the disc's data, and DriftEngine's packager (`@driftengine/package`, at the
- * engine's version, as `drift.package.json` describes the app) wraps it:
+ * into `dist/` with the disc's data, and DriftEngine's packager (`@driftengine/package`, the newest that
+ * is not ahead of the engine, as `drift.package.json` describes the app) wraps it:
  *
  *   (none)               this computer's app, the game in its own window (Electron): on Windows an
  *                        installer and a zip, on macOS a .dmg and a zip for its chip, on Linux an
@@ -122,14 +122,24 @@ const remaster = path.join(root, 'dist', 'assets', 'remaster');
 if (PHONES.includes(target) || !existsSync(path.join(remaster, 'manifest.json'))) rmSync(remaster, { recursive: true, force: true });
 else console.log(`The app carries the remaster's assets: ${(sizeOf(remaster) / 1e9).toFixed(1)} GB.`);
 
+/*
+ * An engine release publishes only the packages it changed, so the packager keeps the number of the last
+ * one that changed it: the newest that is not ahead of the engine is the one that goes with it, and which
+ * engine that was looked up for is kept beside it, or every build would ask again.
+ */
 const engine = version(path.join(root, 'node_modules', '@driftengine', 'core'));
-if (version(packager) !== engine) {
-  const install = ['install', '--prefix', packagerHome, '--no-audit', '--no-fund', `@driftengine/package@${engine}`];
+const chosenFor = path.join(packagerHome, 'engine.txt');
+if (version(packager) === null || !existsSync(chosenFor) || readFileSync(chosenFor, 'utf8') !== engine) {
+  const byShell = process.env.npm_execpath?.endsWith('.js') !== true && process.platform === 'win32';
+  const wanted = `@driftengine/package@>=4.0.0 <=${engine}`;
+  /* A shell would take what is in it for a file to write to. */
+  const install = ['install', '--prefix', packagerHome, '--no-audit', '--no-fund', byShell ? `"${wanted}"` : wanted];
   /* Electron's runtime is fetched by the packager's bootstrap where a target needs it, not here. */
   const env = { ...process.env, ELECTRON_SKIP_BINARY_DOWNLOAD: '1' };
   /* npm's own script under this Node where npm runs this script; npm itself elsewhere. */
   if (process.env.npm_execpath?.endsWith('.js')) run(process.execPath, [process.env.npm_execpath, ...install], { env });
-  else run('npm', install, { env, shell: process.platform === 'win32' });
+  else run('npm', install, { env, shell: byShell });
+  writeFileSync(chosenFor, engine);
 }
 
 const bin = path.join(packager, 'bin', 'drift-package.mjs');

@@ -49,7 +49,7 @@ issue and pull request, is public.
 - `src/mod/kazuya/` adds Kazuya from the user's own Tekken 4 disc through named extension
   points.
 - The apps are the built page in DriftEngine's packager (`scripts/app.mjs`, `drift.package.json`),
-  fetched at the engine's version when `npm run desktop`, `npm run android` or `npm run ios` runs:
+  fetched as the newest that is not ahead of the engine when `npm run desktop`, `npm run android` or `npm run ios` runs:
   Electron on a computer, a WebView on a phone. The touch pad (`src/app/touch.ts`) is the first player's pad on
   a touch screen.
 - Online, two games are paired by `PLAYS_AS` (`src/net/online.ts`), not by the package's version:

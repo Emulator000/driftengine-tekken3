@@ -377,8 +377,8 @@ page.
 ## As an app
 
 `npm run desktop`, `npm run android` and `npm run ios` make the page's data when it is missing (as
-`npm run dev` does), build the page into `dist/`, and have DriftEngine's packager (`@driftengine/package`, at the
-engine's version, as `drift.package.json` describes the apps) wrap it in an app. The first build
+`npm run dev` does), build the page into `dist/`, and have DriftEngine's packager (`@driftengine/package`, the newest
+that is not ahead of the engine, as `drift.package.json` describes the apps) wrap it in an app. The first build
 installs the packager into `.cache/packager/` and fetches what it builds with into
 `~/.cache/driftengine/` (`DRIFT_TOOLCHAIN_HOME` moves it); later builds reuse them. Only the
 finished files are kept, in `out/<target>/` (`--out=<folder>` puts them in `<folder>/<target>/`).
