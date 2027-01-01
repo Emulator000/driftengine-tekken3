@@ -21,6 +21,7 @@ import { viewMatrix } from '../fight/camera.ts';
 import { groundFadeOf, type FightTables } from '../fight/match.ts';
 import { fadeMusic, playSong, stopSounds, voiceLine } from '../fight/voices.ts';
 import { cosine, sine } from '../math/angles.ts';
+import { blinkFields } from './flashing.ts';
 import { goToLogo, goToScene, holdPicture, queueFile, startPressed } from './logo.ts';
 import { MenuMode } from './menu.ts';
 import { stopMotors } from './rumble.ts';
@@ -306,7 +307,7 @@ function printList(game: GameState, tables: FightTables, scenes: SceneTables, na
     const y = rowLine(game, row);
     if (!(y >>> 0 < DRAWN_ABOVE)) continue;
     const roster = screen.order[row]!;
-    const lit = naming && screen.lit === row && (game.world.vsyncSeen & BLINK) !== 0;
+    const lit = naming && screen.lit === row && (blinkFields(game, game.world.vsyncSeen) & BLINK) !== 0;
     if (game.records.list === Ranking.TIMES) printTimeRow(game, tables, scenes, row, roster, y, lit);
     else if (game.records.list === Ranking.SURVIVORS) printSurvivorRow(game, tables, scenes, row, y, lit);
     else printPlaysRow(game, tables, scenes, row, roster, rowGrowth(game, row), y);

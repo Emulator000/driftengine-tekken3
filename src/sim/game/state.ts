@@ -481,6 +481,8 @@ export interface RemakeSettings {
   walls: number;
   /** The CRT filter over the picture: off (the default) or on. */
   crt: number;
+  /** The picture's flashing: as the game's (the default), or reduced. */
+  flashing: number;
 }
 
 /**
@@ -608,12 +610,13 @@ export interface GameState {
   readonly earned: { ball: number; theater: number };
   /**
    * The remake's own settings (its page in the Options), as set and as the page started with them;
-   * whether the remaster's assets were made on this machine; and the characters (a bit a roster id)
+   * whether the remaster's assets were made on this machine; whether what flashes is calmed (the
+   * FLASHING setting, or the address's for this start); and the characters (a bit a roster id)
    * whose third costume a board's form gives here, its model kept in the place of another of theirs;
    * the music the player's own songs play in place of (its MUSIC page); and the cursors of its
    * sections' pages (DISPLAY, REMASTER, GAME).
    */
-  readonly remake: { readonly settings: RemakeSettings; readonly started: RemakeSettings; remasterMade: boolean; forms: number; readonly music: MusicChoices; readonly sections: { cursor: number; sub: number }[] };
+  readonly remake: { readonly settings: RemakeSettings; readonly started: RemakeSettings; remasterMade: boolean; reducedFlashing: boolean; forms: number; readonly music: MusicChoices; readonly sections: { cursor: number; sub: number }[] };
   /** ONLINE MODE's page: its screens and settings, what it asks of the page and what the page tells it of the connection. */
   readonly online: OnlineState;
   /** The progress as last saved, which a load brings back (null: none saved), as the memory card holds it. */
@@ -963,7 +966,7 @@ export function blankGameState(): GameState {
       display: { x: 0, y: 0 },
     },
     earned: { ball: 0, theater: 0 },
-    remake: { settings: { ...REMAKE_DEFAULTS }, started: { ...REMAKE_DEFAULTS }, remasterMade: false, forms: 0, music: { rows: [], library: [], chosen: [], row: 0, page: { cursor: 0, sub: 0 } }, sections: [0, 1, 2].map(() => ({ cursor: 0, sub: 0 })) },
+    remake: { settings: { ...REMAKE_DEFAULTS }, started: { ...REMAKE_DEFAULTS }, remasterMade: false, reducedFlashing: false, forms: 0, music: { rows: [], library: [], chosen: [], row: 0, page: { cursor: 0, sub: 0 } }, sections: [0, 1, 2].map(() => ({ cursor: 0, sub: 0 })) },
     online: blankOnline(),
     kept: null,
     practice: blankPractice(),

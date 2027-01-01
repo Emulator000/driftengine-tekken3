@@ -22,6 +22,7 @@ import type { FightData } from '../fight/state.ts';
 import { voiceSounding } from '../fight/voice-timing.ts';
 import { keyOffVoices, musicAfterWin, playSong, voiceLine } from '../fight/voices.ts';
 import { softReset } from './fight-scene.ts';
+import { blinkFields } from './flashing.ts';
 import { print } from './printer.ts';
 import { setStreakSide, sortPairs } from './records.ts';
 import { lookOf } from './select.ts';
@@ -116,7 +117,7 @@ function printTotal(game: GameState): void {
   print(game, 2, 7, 0x5e, 0x17c, two(m));
   print(game, 2, 7, 0x97, 0x17c, two(s));
   print(game, 2, 7, 0xd7, 0x17c, two(h));
-  if (r.wait === 0 && r.newRecord !== 0) print(game, 1, (game.world.vsyncSeen & 3) !== 0 ? 5 : 6, 0x62, 0x1a8, 'NEW RECORD');
+  if (r.wait === 0 && r.newRecord !== 0) print(game, 1, (blinkFields(game, game.world.vsyncSeen) & 3) !== 0 ? 5 : 6, 0x62, 0x1a8, 'NEW RECORD');
 }
 
 /** The time a stage's row shows: the stage's, or the one being counted up so far. */
@@ -250,7 +251,7 @@ function printRank(game: GameState, scenes: SceneTables, rank: number, y: number
   const tens = Math.trunc(place / 10);
   const ordinal = scenes.results.ordinals[Math.min(rank, 4) - 1]!;
   const pen = print(game, 1, 5, 0x56, y, 'YOU ARE THE');
-  print(game, 1, (game.world.vsyncSeen & 2) !== 0 ? 6 : 2, pen, y, `${tens === 0 ? ' ' : String(tens)}${place % 10}${ordinal}`);
+  print(game, 1, (blinkFields(game, game.world.vsyncSeen) & 2) !== 0 ? 6 : 2, pen, y, `${tens === 0 ? ' ' : String(tens)}${place % 10}${ordinal}`);
   print(game, 1, 5, 0x43, y + 0x1c, 'GREATEST SURVIVOR!');
 }
 
@@ -633,7 +634,7 @@ function printForce(game: GameState, data: ResultsData): void {
   const force = r.force;
   const run = game.world.match.force;
   const sound = (code: number): void => voiceLine(game.world, data.tables, 0, code, 0);
-  const blink = (r.frames & 2) !== 0 ? 6 : 2;
+  const blink = (blinkFields(game, r.frames) & 2) !== 0 ? 6 : 2;
   print(game, 2, 0, 0x34, 0x1c, 'TEKKEN FORCE');
   let y = 0x78;
   if (FORCE_SHOWS.score - 1 < force.shown) {

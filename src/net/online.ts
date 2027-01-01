@@ -177,7 +177,7 @@ export interface OnlineOptions<S> {
  * players and those of every release back to that one play each other; one that changes any of
  * them sets it to its own version.
  */
-export const PLAYS_AS = '0.7.17';
+export const PLAYS_AS = '0.7.47';
 
 /**
  * The older versions this release also plays a match as, each with the fields of the state its own
@@ -189,10 +189,12 @@ export const PLAYS_AS = '0.7.17';
  * those did (`dustBuzz`, which a match played as one sets); a costume the remake added after it is
  * played there as its character's second (`playedFighter`). 0.7.15's matches differ from this
  * one's only in where the state they begin from takes the values the game powers on with: each
- * game's own disc's there, the host's here (`hostPowersOn`).
+ * game's own disc's there, the host's here (`hostPowersOn`). 0.7.17's differ in nothing a match
+ * plays by: this release's menus list a setting of its own more.
  */
 const BEFORE_0_7_15 = ['dustBuzz'];
 export const ALSO_PLAYS: Readonly<Record<string, readonly string[]>> = {
+  '0.7.17': [],
   '0.7.15': [],
   '0.7.14': BEFORE_0_7_15,
   '0.7.13': BEFORE_0_7_15,

@@ -169,6 +169,9 @@ export const touchStick = { on: asked(params, 'stick', settings.touchStick, ['of
 /** Whether the CRT filter is laid over the picture: CRT FILTER in REMAKE OPTION, or the address's (`?crt=on` or `off`). */
 export const crtAsked = (): boolean => asked(params, 'crt', settings.crt, ['off', 'on']) === 'on';
 
+/** Whether what flashes is calmed: FLASHING in REMAKE OPTION, or the address's (`?flashing=normal` or `reduced`); changed as the setting is. */
+export const reducedFlashing = { on: asked(params, 'flashing', settings.flashing, ['normal', 'reduced']) === 'reduced' };
+
 /** Remastered, the picture's look (0 light, 1 normal, 2 strong), as the remaster draws it. */
 export function applyLook(renderer: RendererApi, look: number): void {
   const { grade, vignette, fringe } = LOOKS[look] ?? LOOKS[1];

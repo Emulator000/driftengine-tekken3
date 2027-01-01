@@ -3,10 +3,10 @@
  * of light added along the blade from its hilt to its tip, brightest on the blade's line and falling
  * off evenly to nothing 124 mm to either side; its colour by the costume (green, his second
  * costume's red, Mokujin's own while he fights as Yoshimitsu), two shades taken in turn, one a
- * field. The console adds it to the picture as shown, where the scene adds light: it is added here
- * as the light it shows as where nothing lies under it (`hazeLight`). Drawn as soft motes of light
- * along the blade, of two sizes, so it follows the blade without a seam and falls off as the
- * console's band does.
+ * field (or, where flashing is reduced, the light between the two, held). The console adds it to
+ * the picture as shown, where the scene adds light: it is added here as the light it shows as where
+ * nothing lies under it (`hazeLight`). Drawn as soft motes of light along the blade, of two sizes,
+ * so it follows the blade without a seam and falls off as the console's band does.
  */
 import type { Camera, Environment, ParticleHandle, RendererApi } from '@driftengine/core';
 import { particleSet } from '../effects/effect-looks.ts';
@@ -86,6 +86,18 @@ export function swordShade(f: Glowing, field: number): Shade | null {
   return shades === null ? null : shades[field & 1]!;
 }
 
+/**
+ * The light a fighter's glow adds on the blade's line on `field`; null without one. `steady`, where
+ * flashing is reduced: the light the two shades come to between them, the same every field.
+ */
+export function swordLight(f: Glowing, field: number, steady = false): [number, number, number] | null {
+  const shades = swordShades(f);
+  if (shades === null) return null;
+  if (!steady) return hazeLight(swordShade(f, field)!);
+  const [a, b] = [hazeLight(shades[0]), hazeLight(shades[1])];
+  return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+}
+
 interface Posed {
   readonly skeleton: { readonly joints: readonly { readonly world: { readonly rotation: ArrayLike<number>; readonly translation: ArrayLike<number> } }[] };
 }
@@ -136,10 +148,10 @@ export class SwordGlows {
     this.set.count = 0;
   }
 
-  /** A fighter's glow on `field`, where it has one, placed as the fighter is drawn (`model`, column-major). */
-  add(f: Glowing & Posed, field: number, model: Float32Array): void {
-    const shade = swordShade(f, field);
-    if (shade === null) return;
+  /** A fighter's glow on `field`, where it has one, placed as the fighter is drawn (`model`, column-major); `steady` where flashing is reduced. */
+  add(f: Glowing & Posed, field: number, model: Float32Array, steady = false): void {
+    const light = swordLight(f, field, steady);
+    if (light === null) return;
     bladeLine(f, this.line);
     /* Through the fighter's own placing: drawn a little toward the eye and lifted onto the floor. */
     for (let n = 0; n < BLADE_LINE_POINTS; n += 1) {
@@ -147,7 +159,6 @@ export class SwordGlows {
       for (let k = 0; k < 3; k += 1) this.line[n * 3 + k] = model[k]! * x + model[4 + k]! * y + model[8 + k]! * z + model[12 + k]!;
     }
     const set = this.set;
-    const light = hazeLight(shade);
     const motes = bladeMotes(this.line, HAZE.step);
     for (const { size, share } of HAZE.layers) {
       for (const at of motes) {

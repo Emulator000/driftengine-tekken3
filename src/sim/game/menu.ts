@@ -9,6 +9,7 @@
 import type { FightData } from '../fight/state.ts';
 import { voiceLine } from '../fight/voices.ts';
 import type { MenuEntry, SceneTables } from '../data/scenes.ts';
+import { blinkFields } from './flashing.ts';
 import { goToLogo, goToScene, holdPicture, queueFile } from './logo.ts';
 import { print } from './printer.ts';
 import { blankPractice, Scene, type GameState } from './state.ts';
@@ -71,7 +72,7 @@ function drawMenu(game: GameState, scenes: SceneTables): void {
   for (let row = 0; row < LIST.rows; row += 1) {
     index %= count;
     const item = menu.items[index]!;
-    const blink = menu.chosen === 0 && item.fresh && (game.world.vsyncSeen & 3) === 0;
+    const blink = menu.chosen === 0 && item.fresh && (blinkFields(game, game.world.vsyncSeen) & 3) === 0;
     print(game, 1, blink ? NEW_COLOUR : item.colour, LIST.centre - ((item.name.length * LIST.advance) >> 1), y, item.name);
     index += 1;
     y += LIST.row;

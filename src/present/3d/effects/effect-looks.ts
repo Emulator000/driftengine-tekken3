@@ -12,6 +12,7 @@
  */
 import type { BoltSegments } from '@driftengine/core';
 import type { LightningStroke } from '../../../sim/data/effects.ts';
+import { CALM, calmRise } from '../calm.ts';
 import type { EffectPiece } from './effect-pieces.ts';
 import { Shape } from './flipbooks.ts';
 
@@ -159,8 +160,12 @@ const cellFrame = (cell: number): number => cell + 0.5;
 
 /** The frame of the effect's life it is on, for flicker and re-striking. */
 const frameOf = (p: EffectPiece): number => Math.floor(p.age * p.frames);
+/** Whether what flashes is calmed, for the pieces being laid (`fillEffects`). */
+let CALMED = false;
+/** A draw from 0 to 1 that is new each frame or few: the middle, held, where flashing is calmed. */
+const flickering = (seed: number, i: number): number => (CALMED ? 0.5 : unit(seed, i));
 /** A twinkle: a brightness from 0.35 to 1, new each `every` frames. */
-const twinkle = (p: EffectPiece, i: number, every = 1): number => 0.35 + 0.65 * unit(p.seed + Math.floor(frameOf(p) / every) * 7919, i);
+const twinkle = (p: EffectPiece, i: number, every = 1): number => 0.35 + 0.65 * flickering(p.seed + Math.floor(frameOf(p) / every) * 7919, i);
 
 function put(set: ParticleSet, p: Vec3, v: Vec3, size: number, colour: Vec3, alpha: number, age: number, seed: number): number {
   if (set.count >= set.capacity) return -1;
@@ -480,7 +485,7 @@ function lightning(out: EffectBuffers, p: EffectPiece, view: ViewBasis): void {
 function web(out: EffectBuffers, p: EffectPiece, colour: Vec3, strands: number, from: number, to: number, heat: number, every = 2): void {
   const t = p.age;
   const r = (from + (to - from) * easeOut(t)) * SCALE;
-  const strike = Math.floor(frameOf(p) / every);
+  const strike = Math.floor(frameOf(p) / (CALMED ? every * CALM.hold : every));
   const SEGMENTS = 8;
   for (let i = 0; i < strands; i += 1) {
     const seed = p.seed + strike * 53 + i * 29;
@@ -786,7 +791,7 @@ const GLOW_HALO: Vec3 = [0.15, 0.5, 1];
  */
 function glow(out: EffectBuffers, p: EffectPiece): void {
   const step = Math.floor(frameOf(p) / 2);
-  const shimmer = 0.7 + 0.3 * unit(p.seed, step);
+  const shimmer = 0.7 + 0.3 * flickering(p.seed, step);
   put(out.glows, p.position, [0, 0, 0], 0.028 * SCALE * shimmer, scaled(GLOW_CORE, 2.8 * shimmer), 1, p.age, p.seed);
   put(out.glows, p.position, [0, 0, 0], 0.07 * SCALE * (0.9 + 0.1 * shimmer), scaled(GLOW_HALO, 0.8 * shimmer), 1, p.age, p.seed + 1);
   const lights = out.lights;
@@ -880,13 +885,40 @@ const BLOOD = { size: 1.35, heat: 1.9, drops: 54 } as const;
 const GUARD: Vec3 = [1, 0.3, 0.95];
 const GUARD_TWO: Vec3 = [0.45, 0.62, 0.95];
 
-/** Every piece's particles, shapes and lights into `out`, emptied first; `view` the camera's right and up. */
-export function fillEffects(pieces: readonly EffectPiece[], view: ViewBasis, out: EffectBuffers): void {
+/** The looks a blow lays at once: where flashing is calmed these come to their brightness over a few fields. */
+const SUDDEN: ReadonlySet<string> = new Set(['heavy', 'hit', 'guard', 'guard2']);
+
+/**
+ * A piece's light calmed (`CALM`): its added particles from `from` on (the streaks', the glows' and
+ * the shapes' counts before it) no brighter than the most, its lights on the world from `lightsFrom`
+ * on weakened, and a blow's both risen only as far as its life has run.
+ */
+function calm(out: EffectBuffers, p: EffectPiece, from: readonly [number, number, number], lightsFrom: number): void {
+  const rise = SUDDEN.has(p.look) ? calmRise(frameOf(p)) : 1;
+  [out.streaks, out.glows, out.shapes].forEach((set, k) => {
+    for (let i = from[k]!; i < set.count; i += 1) {
+      const most = Math.max(set.colors[i * 3]!, set.colors[i * 3 + 1]!, set.colors[i * 3 + 2]!);
+      const scale = rise * (most > CALM.brightest ? CALM.brightest / most : 1);
+      for (let c = 0; c < 3; c += 1) set.colors[i * 3 + c]! *= scale;
+    }
+  });
+  const lights = out.lights;
+  for (let i = lightsFrom * 3; i < lights.count * 3; i += 1) lights.colors[i]! *= CALM.light * rise;
+}
+
+/**
+ * Every piece's particles, shapes and lights into `out`, emptied first; `view` the camera's right
+ * and up; `calmed` where flashing is reduced (`calm.ts`).
+ */
+export function fillEffects(pieces: readonly EffectPiece[], view: ViewBasis, out: EffectBuffers, calmed = false): void {
   for (const set of [out.streaks, out.glows, out.shapes, out.puffs]) set.count = 0;
   out.bolts.count = 0;
   out.lights.count = 0;
+  CALMED = calmed;
   for (const p of pieces) {
     const t = p.age;
+    const from = [out.streaks.count, out.glows.count, out.shapes.count] as const;
+    const lightsFrom = out.lights.count;
     SCALE = BASE_SCALE * (p.size ?? 1);
     switch (p.look) {
       case 'heavy':
@@ -961,5 +993,6 @@ export function fillEffects(pieces: readonly EffectPiece[], view: ViewBasis, out
         break;
       }
     }
+    if (calmed) calm(out, p, from, lightsFrom);
   }
 }

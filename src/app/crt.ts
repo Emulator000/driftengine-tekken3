@@ -10,7 +10,7 @@
  * brighter and richer, which the lines would otherwise dim. Over those, the tape moves: a fine
  * grain crawls, a faint band rolls slowly down, and the picture flickers a little. These are the
  * browser's own animations, so they cost the game's frames nothing, and they hold still where the
- * system asks for less motion.
+ * system asks for less motion; the flicker is left out where flashing is reduced (`steady`).
  *
  * The layers are drawn again whenever the window's size changes, so the lines fall on whole
  * pixels and the softening keeps its share of the picture at any size.
@@ -99,6 +99,11 @@ export class CrtFilter {
 
   get on(): boolean {
     return this.shown;
+  }
+
+  /** Whether the picture is held steady under the filter: its flicker left out (where flashing is reduced). */
+  set steady(steady: boolean) {
+    this.flicker.style.visibility = steady ? 'hidden' : '';
   }
 
   /** The grain's crawl, the band's roll and the flicker, paused until the filter is on; none where the system asks for less motion. */

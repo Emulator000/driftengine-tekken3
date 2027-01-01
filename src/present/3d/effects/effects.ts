@@ -9,6 +9,7 @@
  */
 import { createPointLightBuffer, selectPointLights, type BoltHandle, type Camera, type Environment, type ParticleHandle, type PointLightBuffer, type PointLightSource, type RendererApi } from '@driftengine/core';
 import type { FightData, FightState } from '../../../sim/fight/state.ts';
+import { CALM, calmColour } from '../calm.ts';
 import { effectPieces } from './effect-pieces.ts';
 import { effectBuffers, fillEffects, LIGHTNING, STRETCH, type ViewBasis } from './effect-looks.ts';
 import { SHAPE_CELLS, shapeSheet } from './flipbooks.ts';
@@ -17,6 +18,8 @@ import { SHAPE_CELLS, shapeSheet } from './flipbooks.ts';
 const CORE_GAIN = 0.6;
 /** Metres each particle is drawn toward the eye, so an effect inside a body shows in front of it. */
 const TOWARD_EYE = 0.4;
+/** The calmed lightning's filament: the pale periwinkle the bolts' middles show as, which the cap then holds under white. */
+const CALM_FILAMENT = [0.82, 0.88, 1] as const;
 /** A cell of the shapes' sheet, in pixels. */
 const SHAPE_CELL = 256;
 
@@ -31,6 +34,11 @@ export class Effects {
   /** The lightning's colours as the bolt batch takes them. */
   private readonly boltCore: [number, number, number] = [...LIGHTNING.core];
   private readonly boltEdge: [number, number, number] = [...LIGHTNING.edge];
+  /** The same where flashing is calmed: no brighter than an effect's particles are, the filament pale in its glow rather than past white. */
+  private readonly calmCore = calmColour(CALM_FILAMENT);
+  private readonly calmEdge = calmColour(LIGHTNING.edge);
+  /** Whether the effects laid are calmed (`calm.ts`). */
+  private calmed = false;
   private readonly sources: PointLightSource[];
   private readonly chosen: PointLightBuffer;
 
@@ -47,11 +55,12 @@ export class Effects {
     this.chosen = createPointLightBuffer(renderer.shadedLights);
   }
 
-  /** This frame's effects laid out from the state, and their lights put into `env`; before the scene. */
-  prepare(state: FightState, data: FightData, env: Environment, view: Float32Array, eye: ArrayLike<number>): void {
+  /** This frame's effects laid out from the state, and their lights put into `env`; before the scene. `calmed` where flashing is reduced. */
+  prepare(state: FightState, data: FightData, env: Environment, view: Float32Array, eye: ArrayLike<number>, calmed = false): void {
     const basis: ViewBasis = { right: [view[0]!, view[4]!, view[8]!], up: [view[1]!, view[5]!, view[9]!] };
     const out = this.buffers;
-    fillEffects(effectPieces(state, data), basis, out);
+    this.calmed = calmed;
+    fillEffects(effectPieces(state, data, calmed ? CALM.hold : 1), basis, out, calmed);
     const lights = out.lights;
     const live = this.sources.slice(0, lights.count);
     live.forEach((source, i) => {
@@ -85,6 +94,8 @@ export class Effects {
     if (out.shapes.count > 0) r.drawParticles(this.shapes, out.shapes, camera, env, seconds);
     if (out.glows.count > 0) r.drawParticles(this.glows, out.glows, camera, env, seconds);
     if (out.streaks.count > 0) r.drawParticles(this.streaks, out.streaks, camera, env, seconds);
-    if (out.bolts.count > 0) r.drawBolts(this.bolts, out.bolts, camera, env, seconds, this.boltCore, this.boltEdge, LIGHTNING.width, LIGHTNING.coreGain, LIGHTNING.leastWidth);
+    if (out.bolts.count === 0) return;
+    if (this.calmed) r.drawBolts(this.bolts, out.bolts, camera, env, seconds, this.calmCore, this.calmEdge, LIGHTNING.width, 1, LIGHTNING.leastWidth);
+    else r.drawBolts(this.bolts, out.bolts, camera, env, seconds, this.boltCore, this.boltEdge, LIGHTNING.width, LIGHTNING.coreGain, LIGHTNING.leastWidth);
   }
 }

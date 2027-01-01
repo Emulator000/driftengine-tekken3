@@ -28,6 +28,7 @@ import { backLight, fighterLight, lightOn, lightRecord, type FighterLight } from
 import { Backdrop, type Ridge } from './stage/backdrop.ts';
 import { createStage, stageAtlasSize, wholePieces, type Stage, type StagePiece } from './stage/stage.ts';
 import { ACCESSORIES, fadeScenery, FEET, GROUND_TILE, layGround, layScenery, liftOnto, newGround, newHeldScenery, newScenery, newSceneryFade } from './layout.ts';
+import { CALM, calmRise, heldThroughBlink } from './calm.ts';
 import { Effects } from './effects/effects.ts';
 import { BallView } from './ball.ts';
 import { Beach, BEACH_STAGE, beachClear } from './stage/beach.ts';
@@ -71,6 +72,8 @@ export interface DrawingFiles {
   readonly floorFade?: boolean;
   /** Remastered, whether a sunk floor's tiles are cut finely, for the picture at its best (the default), or coarsely. */
   readonly fineRelief?: boolean;
+  /** Whether what flashes is calmed: the effects' light (`calmed`), a blow's glow on the fighters, the sword's glow and a fallen Tekken Force enemy's going. */
+  readonly reducedFlashing?: boolean;
 }
 
 /** An atlas's normal and ORM maps, and its heights, made on this machine for the remaster. */
@@ -657,7 +660,9 @@ export class FightView {
       back = [0, 0, 0];
     }
     const flash = state.flash;
-    const strength = 0 < flash.left && !coloured ? flash.left / FLASH_FRAMES / 0x1000 : 0;
+    /* Where flashing is reduced, the glow weaker, and come to over a few fields rather than at once. */
+    const calm = this.files.reducedFlashing === true ? CALM.light * calmRise(FLASH_FRAMES - flash.left) : 1;
+    const strength = 0 < flash.left && !coloured ? (flash.left / FLASH_FRAMES / 0x1000) * calm : 0;
     if (strength === 0) {
       fighter.light(back[0]!, back[1]!, back[2]!);
       return;
@@ -830,7 +835,7 @@ export class FightView {
       const drawn = this.drawnPack(f);
       for (const pack of ahead) this.fighterFor(i, pack, [drawn, ...ahead]);
       const fighter = this.fighterFor(i, drawn, ahead);
-      if (((state.posed >> i) & 1) === 0 || fighter === null) continue;
+      if ((((state.posed >> i) & 1) === 0 && !(this.files.reducedFlashing === true && heldThroughBlink(state, i))) || fighter === null) continue;
       posed.push(f);
       /* A board's model's hands at the board's steps, from the game's shape (or, in a replay, the step it kept). */
       const board = this.boardModels.has(fighter);
@@ -876,7 +881,7 @@ export class FightView {
     }
     this.castShadows(state, posed);
     if (this.files.remaster === true) this.bakeProbe(state);
-    if (!stageAlone && only.effects) this.effects.prepare(state, this.data, this.env, this.view, this.camera.position);
+    if (!stageAlone && only.effects) this.effects.prepare(state, this.data, this.env, this.view, this.camera.position, this.files.reducedFlashing === true);
     else this.env.lightCount = 0;
     const sky = state.stage === SKY_STAGE && state.match.trueOgres === 0;
     const backdrop = sky ? SKY : ([0, 0, 0] as const);
@@ -1016,7 +1021,7 @@ export class FightView {
     if (!stageAlone && only.effects) this.effects.draw(this.camera, this.env, state.frameCount / 60);
     /* Yoshimitsu's sword glow over his blade, placed as his fighter is drawn. */
     this.swordGlows.begin();
-    posed.forEach((f, i) => this.swordGlows.add(f, state.frameCount, this.fighterMatrix(state, this.lifts[i]!)));
+    posed.forEach((f, i) => this.swordGlows.add(f, state.frameCount, this.fighterMatrix(state, this.lifts[i]!), this.files.reducedFlashing === true));
     this.swordGlows.draw(this.camera, this.env, state.frameCount / 60);
     if (ball) this.ball?.drawBeams(state, aspect);
     renderer.endFrame();

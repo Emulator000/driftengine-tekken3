@@ -106,15 +106,19 @@ const FADING_FRAMES = 10;
 /**
  * The lightning sheet's frame a slot shows, with where and how strongly it is drawn. The game draws
  * a slot's frame and then steps it on, both within the field, so the frame on screen is one before
- * the slot's own as the field leaves it.
+ * the slot's own as the field leaves it. `hold`: how many fields each frame of the sheet is shown
+ * for (1 as the game shows them), its shade still the field's own.
  */
-function sheetFrame(state: FightState, data: FightData, slot: Spark): SheetFrame {
+/** The sheet's frame shown for the one the game shows (`frame`, from 0), each held `hold` fields: the first of its `hold`. */
+export const heldFrame = (frame: number, hold: number): number => frame - (Math.max(0, frame) % hold);
+
+function sheetFrame(state: FightState, data: FightData, slot: Spark, hold: number): SheetFrame {
   const frames = data.effects.lightning;
   const shown = slot.frame - 2;
   const late = shown + 1 - slot.last + FADING_FRAMES;
   const shade = 0 < late ? 0x80 - ((late * 0x9999) >> 12) : 0x80;
   return {
-    strokes: frames[Math.min(frames.length - 1, Math.max(0, shown))]!,
+    strokes: frames[Math.min(frames.length - 1, Math.max(0, heldFrame(shown, hold)))]!,
     mirrored: slot.mirrored !== 0,
     size: SPRITE_SPAN / (state.screen.distance || 500),
     shade: shade / 0x80,
@@ -196,7 +200,7 @@ function sparkSeed(slot: Spark, index: number): number {
   return mix(index, slot.sheet?.row ?? 0, slot.sheet?.code ?? 0, slot.last, angle(x, z), angle(y, Math.hypot(x, z)));
 }
 
-function sparkPiece(state: FightState, data: FightData, slot: Spark, index: number): EffectPiece | null {
+function sparkPiece(state: FightState, data: FightData, slot: Spark, index: number, hold = 1): EffectPiece | null {
   if (slot.frame <= 0 || slot.sheet === null) return null;
   const { row, code } = slot.sheet;
   let look: EffectLook;
@@ -213,7 +217,7 @@ function sparkPiece(state: FightState, data: FightData, slot: Spark, index: numb
   return {
     look,
     design,
-    ...(look === 'heavy' && design === 'lightning' ? { sheet: sheetFrame(state, data, slot) } : {}),
+    ...(look === 'heavy' && design === 'lightning' ? { sheet: sheetFrame(state, data, slot, hold) } : {}),
     position: toEngine(slot.position, SPARK_UNIT),
     velocity: [slot.drift[0]! * DRIFT_SPEED, -slot.drift[1]! * DRIFT_SPEED, -slot.drift[2]! * DRIFT_SPEED],
     age: (slot.frame - 1) / Math.max(1, slot.last),
@@ -278,11 +282,11 @@ function firePiece(object: EffectObject): { look: EffectLook; age: number; frame
   }
 }
 
-/** The effects to draw this frame. */
-export function effectPieces(state: FightState, data: FightData): EffectPiece[] {
+/** The effects to draw this frame; `hold` the fields each frame of the lightning's sheet is shown for (1 as the game shows them). */
+export function effectPieces(state: FightState, data: FightData, hold = 1): EffectPiece[] {
   const pieces: EffectPiece[] = [];
   state.sparks.slots.forEach((slot, i) => {
-    const piece = sparkPiece(state, data, slot, i);
+    const piece = sparkPiece(state, data, slot, i, hold);
     if (piece) pieces.push(piece);
   });
   state.dust.clouds.forEach((cloud, c) => {

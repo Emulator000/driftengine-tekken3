@@ -18,6 +18,7 @@ import type { FightTables } from '../fight/match.ts';
 import { keyOffVoices, playSong, voiceLine } from '../fight/voices.ts';
 import type { SceneTables } from '../data/scenes.ts';
 import { softReset } from './fight-scene.ts';
+import { blinkFields } from './flashing.ts';
 import { joinWithStart } from './join.ts';
 import { holdPicture } from './logo.ts';
 import { MenuMode, NO_CHOICE } from './menu.ts';
@@ -601,7 +602,7 @@ function printNames(game: GameState, tables: FightTables, scenes: SceneTables): 
         /* The team's size: one to eight, its own lit and blinking, then how many players there are. */
         const slot = scenes.vsSelect.sides[n]!.slots[slotOf(vs.mode)]!;
         for (let k = 0; k < TEAM_MOST; k += 1) {
-          const colour = k === side.teamSize - 1 ? ((game.world.vsyncSeen & 2) !== 0 ? 1 : 6) : 10;
+          const colour = k === side.teamSize - 1 ? ((blinkFields(game, game.world.vsyncSeen) & 2) !== 0 ? 1 : 6) : 10;
           print(game, NAME.font, colour, slot.x + 8 + k * 0x10, slot.y + 0x18, String(k + 1));
         }
         print(game, NAME.font, 5, slot.x + 0xc, slot.y + 0x48, `${side.teamSize} ${side.teamSize < 2 ? 'PLAYER ' : 'PLAYERS'}\n ON TEAM`);

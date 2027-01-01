@@ -4,13 +4,13 @@
  * default in its own colour; select or EXIT back to the list, and from it to the first page, which
  * lists it before its own EXIT). DISPLAY: how the fighters and stages are drawn (and whether from
  * the arcade's data), whether the cloth is kept clear of the legs, the picture's quality, the frame
- * rate shown and the CRT filter over the picture. REMASTER: the remaster (the fight drawn with the
- * engine's lighting and the assets made on this machine) and, listed while it is on, its look, its
- * brightness and whether its floors fade. GAME: the game's speed, the reachable walls, the touch
- * pad and its directions. MUSIC: the player's own songs (`music-page.ts`). Where they are kept,
- * and what they do, is the page's: those that change what is loaded take effect on a restart, which
- * the page makes when the player leaves REMAKE OPTION, and its pages say so under their lists while
- * one differs from the start's.
+ * rate shown, the CRT filter over the picture and whether what flashes is calmed (`flashing.ts`).
+ * REMASTER: the remaster (the fight drawn with the engine's lighting and the assets made on this
+ * machine) and, listed while it is on, its look, its brightness and whether its floors fade. GAME:
+ * the game's speed, the reachable walls, the touch pad and its directions. MUSIC: the player's own
+ * songs (`music-page.ts`). Where they are kept, and what they do, is the page's: those that change
+ * what is loaded take effect on a restart, which the page makes when the player leaves REMAKE
+ * OPTION, and its pages say so under their lists while one differs from the start's.
  */
 import type { OptionsItem, OptionsPage } from '../data/scenes.ts';
 import { MUSIC_PAGE } from './music-page.ts';
@@ -23,9 +23,9 @@ export const REMASTER_PAGE = 0x14;
 export const GAME_PAGE = 0x15;
 
 /** Each setting's values: 0 is the default, but for the look's and the brightness's, the middle of their three. */
-export const REMAKE_DEFAULTS: Readonly<RemakeSettings> = { textures: 0, models: 0, stages: 0, fighters: 0, cloth: 0, picture: 0, frameRate: 0, speed: 0, touchPad: 0, touchStick: 0, remaster: 0, look: 1, brightness: 1, floorFade: 0, walls: 0, crt: 0 };
+export const REMAKE_DEFAULTS: Readonly<RemakeSettings> = { textures: 0, models: 0, stages: 0, fighters: 0, cloth: 0, picture: 0, frameRate: 0, speed: 0, touchPad: 0, touchStick: 0, remaster: 0, look: 1, brightness: 1, floorFade: 0, walls: 0, crt: 0, flashing: 0 };
 
-/** The settings a restart applies: all but the frame rate's, the remaster's look, brightness and floors, and the CRT filter's. */
+/** The settings a restart applies: all but the frame rate's, the remaster's look, brightness and floors, the CRT filter's and the flashing's. */
 export const RESTARTED: readonly (keyof RemakeSettings)[] = ['textures', 'models', 'stages', 'fighters', 'cloth', 'picture', 'touchPad', 'remaster'];
 
 const setting = (value: keyof RemakeSettings, label: string, names: readonly string[], byDefault = 0): OptionsItem => ({ value, label, names, sideways: 1, count: names.length, button: 0, set: byDefault, draw: 2, modes: 0 });
@@ -62,6 +62,7 @@ const DISPLAY: OptionsPage = page(
     setting('picture', 'PICTURE', ['AUTO', 'HIGH', 'LOW', 'VERY LOW']),
     setting('frameRate', 'FRAME RATE', ['OFF', 'ON']),
     setting('crt', 'CRT FILTER', ['OFF', 'ON']),
+    setting('flashing', 'FLASHING', ['NORMAL', 'REDUCED']),
   ],
   REMAKE_PAGE,
 );

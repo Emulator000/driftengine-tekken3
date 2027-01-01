@@ -77,6 +77,7 @@ address's.
 | `brightness=low`, `brightness=normal`, `brightness=high` | The remaster's brightness (as BRIGHTNESS in REMAKE OPTION) |
 | `floorfade=on`, `floorfade=off` | Whether the remaster's floors fade into the dark (as FLOOR FADE in REMAKE OPTION) |
 | `crt=on`, `crt=off` | The CRT filter over the picture (as CRT FILTER in REMAKE OPTION) |
+| `flashing=normal`, `flashing=reduced` | What flashes as the game shows it, or calmed (as FLASHING in REMAKE OPTION) |
 | `netlag=MS` | Online, each of the other side's presses held that many milliseconds more ([Online](#online)) |
 | `server=ADDRESS` | The online server ONLINE MODE connects to (`host:port`, `ws://…`, `wss://…`), over SERVER on its page; by default the one beside the page (`/relay`) |
 | `stop=N` | Holds the game after `N` fields (sixtieths of a second), for comparing pictures |
@@ -154,7 +155,7 @@ their mean time and the longest of them. Whether it shows is kept with REMAKE OP
 
 The Options' first page lists REMAKE OPTION before its EXIT: the remake's own settings, in four
 sections, each a page of its own (select or EXIT goes back to the list): DISPLAY (textures, models,
-stages, fighters, cloth, picture, frame rate, CRT filter), REMASTER (the remaster, and while it is
+stages, fighters, cloth, picture, frame rate, CRT filter, flashing), REMASTER (the remaster, and while it is
 on its look, brightness and floor fade), GAME (game speed, reachable walls, touch pad, touch
 directions) and MUSIC (your own songs, below). Each setting is changed as GAME OPTION's are (up and
 down to pick, left and right to change) and kept on the device (the browser, or the app) for every
@@ -178,8 +179,9 @@ start after.
 | FLOOR FADE | ON, OFF (listed while REMASTER is on: the floors darkened by depth, or away from the stage's lights, as the game darkens its own, an arcade stage's own floors with them; or lit evenly; changed at once) |
 | REACHABLE WALLS | ONLINE ONLY (the default: walls in online matches and the waiting room, none offline), ON (in every ordinary mode offline too: Arcade, Versus, Team Battle, Time Attack, Survival, Practice), OFF (none offline; online, a match you host has none). With walls, the stage stands still, unturned, its walls 9.6 m from its middle, the stage drawn up to half as large again so its own nearest walls meet them; where a stage is open or its walls stand farther, the walls there are unseen. Nobody walks or is knocked through a wall: backed against one, a fighter is pinned there, and a push into it moves the one pushing. A hit that would knock a fighter a long way back, caught by the wall, splats it: on its feet it crumples against the wall, then slides to the ground; in the air it drops straight down the wall. Once a combo; the third clean hit after a splat makes the fighter fall. The camera stays where the game puts it, as far from the fighters as without walls: where that is past a wall, the stage between it and the fighters is left out (on an arcade stage, all of it nearer the camera than the fighters, and what stands past the walls on its side), and where it looks down from high over them, the stage under it. Never in Tekken Ball, Tekken Force or the attract demo; taken at the next match |
 | CRT FILTER | OFF (the default), ON: the picture as a tape played on a television showed it. It is softened, a little across, and its colour much more, smeared to the right of the edges it belongs to. Over it lie soft scanlines (240 down the picture), a faint aperture grille of red, green and blue columns and darkened corners, the picture under them a little brighter. A fine grain crawls over it, a faint band rolls slowly down and the picture flickers a little; all three hold still where the system asks for less motion. Laid over the picture, so the same with any renderer and quality; changed at once |
+| FLASHING | NORMAL (the default), REDUCED: what flashes in the picture is calmed, for players sensitive to it. A blow's sparks and the lightning are drawn with every point under white (so without their white core and its glare), come to their brightness over a tenth of a second instead of at once, hold it where they twinkled, and light the fighters and the floor a quarter as much; the lightning keeps each of its shapes four times as long. Yoshimitsu's sword glows evenly instead of in two shades taken in turn sixty times a second. A fallen Tekken Force enemy stays in sight until it goes, instead of showing on every other field. The lines that blink fifteen times a second (a new mode in the menu, NEW RECORD, a record's row as its name is entered, a team's size) blink about once a second. The CRT filter's flicker is left out. The slow blinks (PRESS START, a round's mark), the fades to white and the disc's movies are as the game shows them; changed at once |
 
-The frame rate, the game's speed, the touch pad's directions and the CRT filter change at once, and REACHABLE WALLS is taken at the next match. The others change what the game loads: while one differs
+The frame rate, the game's speed, the touch pad's directions, the CRT filter and the flashing change at once, and REACHABLE WALLS is taken at the next match. The others change what the game loads: while one differs
 from the start's, its page says LEAVING RESTARTS THE GAME, and leaving REMAKE OPTION starts the
 game again (with auto save on, the progress is saved first).
 
@@ -340,7 +342,8 @@ greyed in the room list. ONLINE MODE says why a pairing cannot be made (THE OTHE
 VERSION 0.6.0, YOU LACK KAZUYA, THE OTHER PLAYER LACKS KAZUYA). The rest of the game's data may
 differ between the two (a disc ripped without its cue sheet, the remaster, an arcade board's
 stages); should it make the two games play differently, the match ends as they part (THE GAMES
-DIFFERED). From 0.7.17 a match begins from the values the host's game powers on with (its records,
+DIFFERED). 0.7.47 plays the matches of 0.7.17 to 0.7.46 as they do (the line over the picture says
+AS 0.7.17). From 0.7.17 a match begins from the values the host's game powers on with (its records,
 its options' defaults), so two discs that differ only there play each other; a match played as an
 older version begins from each game's own, as that version does, and two such games part as it
 begins (at field 0). The arcade board's fighters swing their own hair, tails and belts, which the fight

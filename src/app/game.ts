@@ -32,7 +32,7 @@ import { PauseScreen } from '../present/hud/pause.ts';
 import { loadTypefaces } from '../present/2d/typefaces.ts';
 import { ScenePresenter } from '../present/scenes/scenes.ts';
 import { SCREEN } from '../present/scenes/screen.ts';
-import { applyBrightness, applyLook, assetImage, crtAsked, fiftyHz, floorFade, canvas, controllers, dataBytes, dataUrl, json, pageRenderer, params, play, remasterMadeHere, remastered, status, touchStick, two } from './page.ts';
+import { applyBrightness, applyLook, assetImage, crtAsked, fiftyHz, floorFade, canvas, controllers, dataBytes, dataUrl, json, pageRenderer, params, play, reducedFlashing, remasterMadeHere, remastered, status, touchStick, two } from './page.ts';
 import { CrtFilter } from './crt.ts';
 import { controlWords } from '../present/2d/controls.ts';
 import { arcadeForms, boardFighters, boardWord, drawingFiles, introFiles, withArcadeFighters } from './quick.ts';
@@ -184,6 +184,7 @@ export async function playGame(): Promise<void> {
   Object.assign(game.state.remake.settings, settings);
   Object.assign(game.state.remake.started, settings);
   game.state.remake.remasterMade = remasterMadeHere();
+  game.state.remake.reducedFlashing = reducedFlashing.on;
   /*
    * The player's own songs (`npm run music`), where they have made a library: REMAKE OPTION's
    * MUSIC page lists them, each entry's choice as kept on this device, and they play on the
@@ -213,8 +214,8 @@ export async function playGame(): Promise<void> {
   for (const code of await arcadeForms()) game.state.remake.forms |= 1 << (code >> 2);
   /*
    * REMAKE OPTION's settings: kept as they change, the frame rate shown or hidden at once (and `F`'s
-   * switch shown on the page), the game's speed, the touch pad's directions and the remaster's look,
-   * brightness and floors changed at once, and on leaving the page with one
+   * switch shown on the page), the game's speed, the touch pad's directions, the remaster's look,
+   * brightness and floors, the CRT filter and the flashing changed at once, and on leaving the page with one
    * a restart applies changed, the progress saved where auto save keeps it, then the page started
    * again.
    */
@@ -225,7 +226,9 @@ export async function playGame(): Promise<void> {
   let floorFadeOn = settings.floorFade;
   const crt = new CrtFilter();
   crt.on = crtAsked();
+  crt.steady = reducedFlashing.on;
   let crtOn = settings.crt;
+  let flashingOn = settings.flashing;
   let speedOn = settings.speed;
   let stickOn = settings.touchStick;
   let restarting = false;
@@ -244,6 +247,9 @@ export async function playGame(): Promise<void> {
     floorFadeOn = remake.floorFade;
     if (remake.crt !== crtOn) crt.on = remake.crt === 1;
     crtOn = remake.crt;
+    if (remake.flashing !== flashingOn) crt.steady = reducedFlashing.on = remake.flashing === 1;
+    flashingOn = remake.flashing;
+    state.remake.reducedFlashing = reducedFlashing.on;
     if (remake.speed !== speedOn) fiftyHz.on = remake.speed === 1;
     speedOn = remake.speed;
     if (remake.touchStick !== stickOn) touchStick.on = remake.touchStick === 1;

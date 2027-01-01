@@ -451,6 +451,7 @@ export type OptionValue =
   | 'floorFade'
   | 'walls'
   | 'crt'
+  | 'flashing'
   /* The MUSIC page's: the entry shown, and what it plays. */
   | 'musicRow'
   | 'musicPlays';

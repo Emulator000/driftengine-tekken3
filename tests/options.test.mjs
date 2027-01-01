@@ -223,7 +223,7 @@ test("REMAKE OPTION lists its sections, each a page of its settings, which chang
 
   press(CROSS);
   assert.equal(state.optionsScreen.page, DISPLAY_PAGE);
-  for (const label of ['DISPLAY', 'TEXTURES', 'MODELS', 'STAGES', 'FIGHTERS', 'CLOTH', 'PICTURE', 'FRAME RATE', 'CRT FILTER', 'EXIT']) assert.ok(texts(state).includes(label), label);
+  for (const label of ['DISPLAY', 'TEXTURES', 'MODELS', 'STAGES', 'FIGHTERS', 'CLOTH', 'PICTURE', 'FRAME RATE', 'CRT FILTER', 'FLASHING', 'EXIT']) assert.ok(texts(state).includes(label), label);
   assert.equal(printed(state, 'SMOOTH').colour, 1, 'the default value');
   assert.ok(!texts(state).includes(RESTART_LINE));
   press(RIGHT);
@@ -246,6 +246,12 @@ test("REMAKE OPTION lists its sections, each a page of its settings, which chang
   press(RIGHT);
   assert.equal(state.remake.settings.crt, 1);
   assert.ok(!restartWanted({ remake: { ...state.remake, settings: { ...state.remake.started, crt: 1 } } }), 'the CRT filter laid at once');
+  press(DOWN);
+  assert.equal(state.remake.settings.flashing, 0, 'the flashing as the game\'s unless asked for');
+  press(RIGHT);
+  assert.equal(state.remake.settings.flashing, 1);
+  assert.ok(texts(state).includes('REDUCED'));
+  assert.ok(!restartWanted({ remake: { ...state.remake, settings: { ...state.remake.started, flashing: 1 } } }), 'the flashing calmed at once');
   assert.ok(printed(state, 'EXIT').y + 16 <= 448, `the page ends at ${printed(state, 'EXIT').y}`);
   press(SELECT);
   assert.equal(state.optionsScreen.page, REMAKE_PAGE, 'select back to the list');

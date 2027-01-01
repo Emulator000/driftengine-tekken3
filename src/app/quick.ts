@@ -14,7 +14,7 @@ import type { FightTables } from '../sim/fight/match.ts';
 import { Hud } from '../present/hud/hud.ts';
 import { PauseScreen } from '../present/hud/pause.ts';
 import { loadTypefaces } from '../present/2d/typefaces.ts';
-import { assetBytes, assetImage, crtAsked, dataBytes, floorFade, image, json, pageQuality, pageRenderer, params, play, remastered, status, two } from './page.ts';
+import { assetBytes, assetImage, crtAsked, dataBytes, floorFade, image, json, pageQuality, pageRenderer, params, play, reducedFlashing, remastered, status, two } from './page.ts';
 import { CrtFilter } from './crt.ts';
 import { asked, settings } from './settings.ts';
 import { startSound } from './sound.ts';
@@ -189,6 +189,9 @@ export const drawingFiles: DrawingFiles = {
   get floorFade() {
     return floorFade.on;
   },
+  get reducedFlashing() {
+    return reducedFlashing.on;
+  },
   get fineRelief() {
     return pageQuality() === 'high';
   },
@@ -210,6 +213,9 @@ export const introFiles = (intro: number, pairs: readonly number[]): DrawingFile
   get floorFade() {
     return floorFade.on;
   },
+  get reducedFlashing() {
+    return reducedFlashing.on;
+  },
   get fineRelief() {
     return pageQuality() === 'high';
   },
@@ -217,7 +223,9 @@ export const introFiles = (intro: number, pairs: readonly number[]): DrawingFile
 
 export async function playQuickMatch(): Promise<void> {
   const { renderer, backend } = await pageRenderer();
-  new CrtFilter().on = crtAsked();
+  const crt = new CrtFilter();
+  crt.on = crtAsked();
+  crt.steady = reducedFlashing.on;
   status.textContent = 'loading';
   const [{ tables, arena, commands }] = await Promise.all([loadFightTables(json).then(withArcadeFighters), loadTypefaces()]);
   const manifest = (await json('manifest.json')) as { kazuya?: boolean };
