@@ -1,6 +1,6 @@
 {
   "name": "driftengine-tekken3",
-  "version": "0.7.47",
+  "version": "0.7.48",
   "description": "Unofficial: Tekken 3 rebuilt on DriftEngine from the data of a user's own disc. No game files included.",
   "license": "UNLICENSED",
   "type": "module",
@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@driftengine/audio": "^4.34.0",
-    "@driftengine/core": "^4.35.5",
+    "@driftengine/core": "^4.35.6",
     "@driftengine/network": "^4.26.0",
     "@driftengine/ui2d": "^4.35.0",
     "@fontsource/russo-one": "^5.3.0",
